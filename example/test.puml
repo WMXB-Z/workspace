@@ -1,0 +1,30 @@
+@startuml
+
+class User {
+    - String username
+    - String password
+    + login()
+    + logout()
+}
+
+class Administrator {
+    + deleteUser(User user)
+}
+
+class Customer {
+    - List<Order> orders
+    + placeOrder()
+}
+
+
+User <|-- Administrator
+User <|-- Customer
+Customer "1" *-- "many" Order : places
+
+class Order {
+    - Date date
+    - float totalAmount
+}
+
+@enduml
+

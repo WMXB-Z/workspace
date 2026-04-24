@@ -1,0 +1,61 @@
+@startuml
+class workspace {
+    - std::list<std::unique_ptr<workbranch>> branches
+    - std::map<const supervisor*, std::unique_ptr<supervisor>> supervs
+    - pos_t cur
+    - forward()
+    + attach()
+    + detach()
+    + for_each()
+    + operator[]()
+    + get_ref()
+    + auto submit()
+}
+
+
+class workbranch{
+    - int max_spin_count
+    - waitstrategy wait_strategy
+    - size_t decline
+    - size_t task_done_workers
+    - size_t waiting_finished_worker
+    - bool is_waiting  
+    - bool destructing
+    - worker_map workers
+    - taskqueue<task_t> tq
+    - std::mutex lok
+    - std::condition_variable thread_cv
+    - std::condition_variable task_done_cv
+    - std::condition_variable task_cv
+    - std::condition_variable waiting_finished
+    - mission()
+    + add_worker()
+    + del_worker()
+    + wait_tasks()
+    + num_workers()
+    + num_tasks()
+    + submit()
+}
+
+class supervisor {
+    - bool stop 
+    - size_t wmin
+    - size_t wmax
+    - unsigned tout
+    - const unsigned tval
+    - tick_callback_t tick_cb
+    - std::mutex spv_lok;
+    - std::condition_variable thrd_cv;
+    - autothread<join> worker;
+    - std::vector<workbranch*> branches;
+    - void mission()
+    + void supervise()
+    + void suspend() 
+    + void proceed()
+    + void set_tick_cb)
+}
+
+workspace "1" <-- "many" workbranch : contains
+workspace "1" <-- "many" supervisor : contains
+supervisor "1" --> "many" workbranch : supervises
+@enduml
